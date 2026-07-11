@@ -4,9 +4,9 @@ from datetime import datetime
 import logging
 from typing import Any
 
-from bradford_white_connect_client.constants import BradfordWhiteConnectHeatingModes
-from bradford_white_connect_client.helper import BradfordWhiteConnectHelper
-from bradford_white_connect_client.types import Device
+from .bradford_white_connect_client.constants import BradfordWhiteConnectHeatingModes
+from .bradford_white_connect_client.helper import BradfordWhiteConnectHelper
+from .bradford_white_connect_client.types import Device
 from homeassistant.components.water_heater import (
     STATE_ECO,
     STATE_ELECTRIC,

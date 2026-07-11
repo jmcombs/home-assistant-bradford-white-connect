@@ -1,6 +1,6 @@
 """The sensor platform for the A. O. Smith integration."""
 
-from bradford_white_connect_client.types import Device
+from .bradford_white_connect_client.types import Device
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,

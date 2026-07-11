@@ -6,7 +6,7 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-from bradford_white_connect_client import (
+from .bradford_white_connect_client import (
     BradfordWhiteConnectAuthenticationError,
     BradfordWhiteConnectClient,
 )

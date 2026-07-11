@@ -3,13 +3,13 @@
 import datetime
 import logging
 
-from bradford_white_connect_client import (
+from .bradford_white_connect_client import (
     BradfordWhiteConnectAuthenticationError,
     BradfordWhiteConnectClient,
     BradfordWhiteConnectUnknownException,
 )
-from bradford_white_connect_client.constants import BradfordWhiteConnectHeatingModes
-from bradford_white_connect_client.types import Device
+from .bradford_white_connect_client.constants import BradfordWhiteConnectHeatingModes
+from .bradford_white_connect_client.types import Device
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
