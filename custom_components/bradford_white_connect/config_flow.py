@@ -33,11 +33,13 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> str | None:
         """Validate the credentials. Return an error string, or None if successful."""
         session = aiohttp_client.async_get_clientsession(self.hass)
-        client = BradfordWhiteConnectClient(email, password, session)
+        # Strip accidental whitespace from the form / reauth UI.
+        client = BradfordWhiteConnectClient(email.strip(), password, session)
 
         try:
             await client.authenticate()
-        except BradfordWhiteConnectAuthenticationError:
+        except BradfordWhiteConnectAuthenticationError as err:
+            _LOGGER.warning("Bradford White Connect auth failed: %s", err)
             return "invalid_auth"
         except Exception:  # pylint: disable=broad-except
             _LOGGER.exception("Unexpected exception")

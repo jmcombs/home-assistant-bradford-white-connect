@@ -400,21 +400,27 @@ class BradfordWhiteConnectClient:
 
         self._authenticating = True
         try:
-            # Use the user-field host and never attach a stale token to login.
-            headers = self.generate_headers(
-                {"content-type": "application/json"},
-                host=_USER_FIELD_HOST,
-                include_auth=False,
-            )
+            # Do not force a Host header — let aiohttp set it from the URL.
+            # Never attach a stale token to login.
+            headers = {
+                "accept": "*/*",
+                "content-type": "application/json",
+                "user-agent": "BWConnect/1.2.6 (iPhone; iOS 17.5.1; Scale/3.00)",
+                "accept-language": "en;q=1, am-US;q=0.9",
+            }
+
+            # Normalize email the way the mobile app / Ayla expect.
+            email = (self.email or "").strip()
+            password = self.password or ""
 
             data = {
                 "user": {
-                    "email": self.email,
+                    "email": email,
                     "application": {
                         "app_id": BRADFORD_WHITE_APP_ID,
                         "app_secret": BRADFORD_WHITE_APP_SECRET,
                     },
-                    "password": self.password,
+                    "password": password,
                 }
             }
 
@@ -424,22 +430,32 @@ class BradfordWhiteConnectClient:
                 data=json.dumps(data),
             ) as response:
                 if response.status in (401, 403):
-                    body = await response.text()
-                    logger.debug(
-                        "Sign-in rejected with HTTP %s: %s",
+                    body = (await response.text()).strip()
+                    # Prefer Ayla's human-readable error when present.
+                    detail = body
+                    try:
+                        parsed = json.loads(body) if body else {}
+                        detail = parsed.get("error") or body
+                    except json.JSONDecodeError:
+                        pass
+                    logger.warning(
+                        "Bradford White Connect sign-in rejected (HTTP %s): %s",
                         response.status,
-                        body[:200],
+                        detail,
                     )
                     raise BradfordWhiteConnectAuthenticationError(
-                        f"Auth failed (HTTP {response.status})"
+                        f"Auth failed (HTTP {response.status}): {detail}"
                     )
 
                 response.raise_for_status()
                 response_json = await response.json()
 
             if response_json.get("access_token") is None:
-                raise BradfordWhiteConnectAuthenticationError("Auth failed")
+                raise BradfordWhiteConnectAuthenticationError(
+                    "Auth failed: response missing access_token"
+                )
 
             self.token = response_json["access_token"]
+            logger.debug("Bradford White Connect sign-in succeeded")
         finally:
             self._authenticating = False

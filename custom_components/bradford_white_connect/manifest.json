@@ -1,12 +1,14 @@
 {
   "domain": "bradford_white_connect",
   "name": "Bradford White Connect",
-  "codeowners": ["@jmcombs"],
+  "codeowners": [
+    "@jmcombs"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/jmcombs/home-assistant-bradford-white-connect",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/jmcombs/home-assistant-bradford-white-connect/issues",
   "requirements": [],
-  "version": "0.2.12-authfix1"
+  "version": "0.2.12-authfix2"
 }
